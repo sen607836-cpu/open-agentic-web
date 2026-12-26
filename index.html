@@ -1,50 +1,182 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yiwu Sourcing Desk — Open Agentic Website</title>
-<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.5}
-#log{border:1px solid #ccc;border-radius:8px;padding:1rem;min-height:220px;white-space:pre-wrap}
-.msg{margin:.5rem 0}.who{font-weight:600}input,button{font-size:1rem;padding:.5rem}
-#q{width:75%}details{margin-top:1rem}label{display:block;margin:.4rem 0}</style></head>
+<title>Yiwu Sourcing Desk — an Open Agentic Website</title>
+<meta name="description" content="An open agentic website: a Yiwu sourcing agent network described in JSON, running in your browser, callable by other agent sites.">
+<style>
+:root{--ink:#17202b;--muted:#5b6b7c;--accent:#c2410c;--accent2:#0f766e;--bg:#f7f4ef;--card:#fff;--line:#e5ded2}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#17202b,#3b2f2f);color:#f7f4ef;padding:2.6rem 1.2rem 2.2rem}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.2rem}
+header .wrap{padding:0}h1{margin:.2rem 0;font-size:2.6rem;letter-spacing:.5px}
+.tag{font-style:italic;color:#e8c9a8;font-size:1.15rem}
+.badges span{display:inline-block;border:1px solid #8a7a63;border-radius:999px;padding:.15rem .7rem;margin:.5rem .4rem 0 0;font-size:.82rem;font-family:system-ui}
+main{padding:1.6rem 0 3rem}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1.2rem}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem;box-shadow:0 2px 10px rgba(23,32,43,.05)}
+h2{margin:.1rem 0 .7rem;font-size:1.25rem}h3{margin:1rem 0 .4rem;font-size:1rem}
+p{line-height:1.55}.muted{color:var(--muted);font-size:.93rem}
+#log{border:1px solid var(--line);border-radius:10px;padding:.9rem;min-height:260px;max-height:420px;overflow:auto;background:#fcfaf6}
+.msg{margin:.65rem 0;line-height:1.5;white-space:pre-wrap}.who{font-family:system-ui;font-weight:700;font-size:.85rem;color:var(--accent)}
+.msg.you .who{color:var(--accent2)}
+.row{display:flex;gap:.5rem;margin-top:.7rem}input,textarea,select{font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:9px;background:#fff}
+#q{flex:1}button{font-family:system-ui;font-weight:600;padding:.55rem 1rem;border:0;border-radius:9px;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.chips button{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:400;font-size:.85rem;margin:.25rem .25rem 0 0;padding:.35rem .7rem}
+.agent{border-left:3px solid var(--accent);padding:.35rem .8rem;margin:.6rem 0;background:#fcfaf6}
+.agent b{font-family:system-ui;font-size:.92rem}.agent p{margin:.15rem 0;font-size:.92rem;color:var(--muted)}
+#trace{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;white-space:pre-wrap;word-break:break-word;background:#17202b;color:#d7e3ee;border-radius:10px;padding:.9rem;min-height:150px;max-height:340px;overflow:auto}
+label{display:block;margin:.45rem 0;font-size:.93rem}label input{width:100%;margin-top:.2rem}
+details{margin-top:1rem}summary{cursor:pointer;font-family:system-ui;font-weight:600}
+code{background:#efe9dd;padding:.05rem .35rem;border-radius:5px;font-size:.88em}
+footer{border-top:1px solid var(--line);padding:1.2rem 0 2rem;color:var(--muted);font-size:.9rem}
+a{color:var(--accent)}
+</style></head>
 <body>
+<header><div class="wrap">
+<div class="tag">An open agentic website · Yiwu, China</div>
 <h1>Yiwu Sourcing Desk</h1>
-<p>An <strong>open agentic website</strong>: the agent network is described in
-<a href="yiwu_sourcing.network.json">yiwu_sourcing.network.json</a> (indexed by
-<a href="agent-manifest.json">agent-manifest.json</a>) and runs entirely in your
-browser via <a href="runtime/runtime.js">runtime/runtime.js</a>. Other agent
-sites can load the same network by URL. Ask about sourcing products from Yiwu,
-China — product finding, quality inspection, logistics.</p>
+<p style="max-width:720px;line-height:1.6">The world's largest small-commodities market, as an agent network.
+The network is described in <a style="color:#f0b27a" href="yiwu_sourcing.network.json">yiwu_sourcing.network.json</a>,
+indexed by <a style="color:#f0b27a" href="agent-manifest.json">agent-manifest.json</a>, and runs entirely in
+your browser via <a style="color:#f0b27a" href="runtime/runtime.js">runtime/runtime.js</a> — no server, no
+host-paid model calls. Other agent sites can load and call this network by URL.</p>
+<div class="badges"><span>JSON agent network</span><span>Browser runtime</span><span>BYOK optional</span><span>Cross-site calls</span><span>Free to test</span></div>
+</div></header>
+
+<main class="wrap">
+<div class="grid">
+<section class="card">
+<h2>Talk to the desk</h2>
 <div id="log" aria-live="polite"></div>
-<p><input id="q" placeholder="e.g. I want 500 phone cases shipped to Germany">
-<button id="send">Ask</button></p>
+<div class="row"><input id="q" placeholder="e.g. I want 500 phone cases shipped to Germany">
+<button id="send">Ask</button></div>
+<div class="chips">
+<button data-q="Where in Yiwu do I find plush toys, 2000 pieces?">Find plush toys</button>
+<button data-q="How do you inspect 5000 phone cases before shipment?">Inspection plan</button>
+<button data-q="Shipping: 20 cartons 60x40x40 cm to Hamburg">Shipment math</button>
+<button data-q="Build a sourcing brief: 1000 LED strip lights to Spain">Sourcing brief</button>
+</div>
 <details><summary>AI model settings (optional, bring your own key)</summary>
-<label>Provider base URL <input id="base" size="40" placeholder="https://api.openai.com/v1"></label>
-<label>Model <input id="model" size="40" placeholder="gpt-4o-mini"></label>
-<label>API key <input id="key" type="password" size="40"></label>
-<p>Without a key, a built-in responder answers. Your key stays in this browser.</p>
+<label>Provider base URL <input id="base" placeholder="https://api.openai.com/v1"></label>
+<label>Model <input id="model" placeholder="gpt-4o-mini"></label>
+<label>API key <input id="key" type="password" placeholder="stays in this browser"></label>
+<p class="muted">Without a key, the built-in deterministic responder runs the same routing and tools —
+the site is fully testable for free. With a key, the front agent calls the same website tools through
+your provider. Your key is sent only to the provider you chose.</p>
 </details>
+</section>
+
+<section>
+<div class="card">
+<h2>The agent network</h2>
+<div id="agents"><p class="muted">Loading network definition…</p></div>
+</div>
+<div class="card" style="margin-top:1.2rem">
+<h2>Runtime trace</h2>
+<div id="trace">waiting…</div>
+<p class="muted">Routing, delegation and tool execution, live. This is the network actually running —
+not a mock-up.</p>
+</div>
+</section>
+</div>
+
+<div class="grid" style="margin-top:1.2rem">
+<section class="card">
+<h2>Sourcing brief builder</h2>
+<p class="muted">A structured brief any agent — or a human sourcing agent in Yiwu — can act on.</p>
+<label>Product <input id="b-product" placeholder="LED strip lights, 5 m, USB"></label>
+<label>Quantity <input id="b-qty" type="number" placeholder="1000"></label>
+<label>Target price <input id="b-price" placeholder="USD 1.20 / pc"></label>
+<label>Destination <input id="b-dest" placeholder="Spain"></label>
+<div class="row"><button id="b-build">Build brief</button>
+<button class="ghost" id="b-copy">Copy JSON</button></div>
+<div id="trace-brief" style="margin-top:.7rem"></div>
+</section>
+
+<section class="card">
+<h2>Cross-site agent call</h2>
+<p>Agent networks reference each other by URL. Below, this site loads a partner
+network (<code>partner/logistics_partner.network.json</code>) and runs its front
+agent in your browser. Point it at any open agentic site's network JSON.</p>
+<label>Partner network URL <input id="peer-url" value="partner/logistics_partner.network.json"></label>
+<label>Question for the partner <input id="peer-q" value="How should I ship 2 CBM of toys from Yiwu to Germany?"></label>
+<div class="row"><button id="peer-call">Call partner network</button></div>
+<div id="peer-out" style="margin-top:.7rem"></div>
+<h3>Call this site from yours</h3>
+<p class="muted">Load <code>https://sen607836-cpu.github.io/open-agentic-web/yiwu_sourcing.network.json</code>
+in your runtime, or embed <a href="bridge.html">bridge.html</a> and postMessage
+<code>{type:"yiwu:ask", text:"…"}</code>.</p>
+</section>
+</div>
+</main>
+
+<footer><div class="wrap">Yiwu Sourcing Desk — built for the Open Agentic Web Challenge.
+Honesty rule: this desk never invents supplier names, prices or freight rates; real quotes come from a
+market check in Yiwu. · <a href="agent-manifest.json">manifest</a> ·
+<a href="yiwu_sourcing.network.json">network</a> · <a href="runtime/runtime.js">runtime</a></div></footer>
+
 <script type="module">
-import { loadNetwork, runLocal, runBYOK } from "./runtime/runtime.js";
-const log = document.getElementById("log");
-const add = (who, text) => { const d = document.createElement("div");
-  d.className = "msg"; d.innerHTML = `<span class="who"></span> `;
-  d.querySelector(".who").textContent = who + ":"; d.append(text); log.append(d); };
+import { loadNetwork, runLocal, runBYOK, callPeerNetwork, ACTIONS } from "./runtime/runtime.js";
+const $ = (id) => document.getElementById(id);
+const log = $("log"), traceEl = $("trace");
+const add = (who, text, cls="") => { const d = document.createElement("div");
+  d.className = "msg " + cls; const w = document.createElement("span");
+  w.className = "who"; w.textContent = who; d.append(w, document.createElement("br"), text);
+  log.append(d); log.scrollTop = log.scrollHeight; };
+const showTrace = (trace) => { traceEl.textContent = trace.map(t =>
+  `[${t.step}] ${t.detail}` + (t.result ? "\n" + JSON.stringify(t.result, null, 1) : "")).join("\n"); };
+
 const { def } = await loadNetwork(".");
+$("agents").innerHTML = "";
+for (const t of def.tools) {
+  const d = document.createElement("div"); d.className = "agent";
+  const b = document.createElement("b"); b.textContent = t.name +
+    (t.name === def.metadata.front_agent ? "  · front agent" : "");
+  const p = document.createElement("p"); p.textContent = t.function.description;
+  d.append(b, p); $("agents").append(d);
+}
 add("sourcing_guide", "Network loaded: " + def.tools.map(t => t.name).join(", ") +
-  ". What product are you sourcing?");
-async function ask() {
-  const q = document.getElementById("q"), text = q.value.trim(); if (!text) return;
-  q.value = ""; add("you", text);
-  const cfg = { baseUrl: document.getElementById("base").value.trim(),
-    model: document.getElementById("model").value.trim(),
-    key: document.getElementById("key").value.trim() };
+  ". What product are you sourcing, how many, and where should they go?");
+showTrace([{step:"load", detail:"agent-manifest.json + yiwu_sourcing.network.json validated; front agent " + def.metadata.front_agent}]);
+
+async function ask(text) {
+  text = (text ?? $("q").value).trim(); if (!text) return;
+  $("q").value = ""; add("you", text, "you");
+  const cfg = { baseUrl: $("base").value.trim(), model: $("model").value.trim(), key: $("key").value.trim() };
   try {
-    const r = cfg.key && cfg.baseUrl && cfg.model
-      ? await runBYOK(def, text, cfg) : runLocal(def, text);
-    add(r.agent, r.reply);
+    const r = cfg.key && cfg.baseUrl && cfg.model ? await runBYOK(def, text, cfg) : runLocal(def, text);
+    add(r.agent, r.reply); showTrace(r.trace);
   } catch (e) { add("runtime", "Error: " + e.message); }
 }
-document.getElementById("send").onclick = ask;
-document.getElementById("q").onkeydown = (e) => { if (e.key === "Enter") ask(); };
+$("send").onclick = () => ask();
+$("q").onkeydown = (e) => { if (e.key === "Enter") ask(); };
+document.querySelectorAll(".chips button").forEach(b => b.onclick = () => ask(b.dataset.q));
+
+let lastBrief = null;
+$("b-build").onclick = () => {
+  lastBrief = ACTIONS.website_build_sourcing_brief({
+    product: $("b-product").value || "(unspecified)",
+    quantity: +$("b-qty").value || null,
+    target_price: $("b-price").value || null,
+    destination: $("b-dest").value || null });
+  const pre = document.createElement("pre");
+  pre.style.cssText = "background:#fcfaf6;border:1px solid var(--line);border-radius:10px;padding:.8rem;overflow:auto;font-size:.82rem";
+  pre.textContent = JSON.stringify(lastBrief, null, 1);
+  $("trace-brief").replaceChildren(pre);
+  showTrace([{step:"tool", detail:"website_build_sourcing_brief executed in-browser", result:lastBrief}]);
+};
+$("b-copy").onclick = async () => { if (lastBrief) await navigator.clipboard.writeText(JSON.stringify(lastBrief, null, 1)); };
+
+$("peer-call").onclick = async () => {
+  const out = $("peer-out"); out.textContent = "Calling partner network…";
+  try {
+    const r = await callPeerNetwork($("peer-url").value.trim(), $("peer-q").value.trim());
+    out.textContent = r.reply; showTrace(r.trace);
+  } catch (e) { out.textContent = "Peer call failed: " + e.message + " (the partner must serve its JSON with CORS enabled)"; }
+};
+
+// Programmatic API for other agents embedding this page.
+window.YiwuDesk = { ask: (text) => runLocal(def, text), network: def };
 </script>
 </body></html>

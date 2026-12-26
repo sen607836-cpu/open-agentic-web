@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Yiwu Sourcing Desk — bridge</title></head>
+<body><p>Bridge page: embed me in an iframe and postMessage
+<code>{type:"yiwu:ask", text:"…"}</code>; I reply with
+<code>{type:"yiwu:answer", agent, reply, trace}</code>. The network runs in the
+visitor's browser; no server, no key required.</p>
+<script type="module">
+import { loadNetwork, runLocal } from "./runtime/runtime.js";
+const { def } = await loadNetwork(".");
+addEventListener("message", (e) => {
+  if (e.data?.type !== "yiwu:ask" || typeof e.data.text !== "string") return;
+  const r = runLocal(def, e.data.text);
+  e.source.postMessage({ type: "yiwu:answer", agent: r.agent, reply: r.reply, trace: r.trace }, "*");
+});
+parent.postMessage({ type: "yiwu:ready", network: def.metadata.name }, "*");
+</script></body></html>
