@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yiwu Sourcing Desk — Open Agentic Website</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+#log{border:1px solid #ccc;border-radius:8px;padding:1rem;min-height:220px;white-space:pre-wrap}
+.msg{margin:.5rem 0}.who{font-weight:600}input,button{font-size:1rem;padding:.5rem}
+#q{width:75%}details{margin-top:1rem}label{display:block;margin:.4rem 0}</style></head>
+<body>
+<h1>Yiwu Sourcing Desk</h1>
+<p>An <strong>open agentic website</strong>: the agent network is described in
+<a href="yiwu_sourcing.network.json">yiwu_sourcing.network.json</a> (indexed by
+<a href="agent-manifest.json">agent-manifest.json</a>) and runs entirely in your
+browser via <a href="runtime/runtime.js">runtime/runtime.js</a>. Other agent
+sites can load the same network by URL. Ask about sourcing products from Yiwu,
+China — product finding, quality inspection, logistics.</p>
+<div id="log" aria-live="polite"></div>
+<p><input id="q" placeholder="e.g. I want 500 phone cases shipped to Germany">
+<button id="send">Ask</button></p>
+<details><summary>AI model settings (optional, bring your own key)</summary>
+<label>Provider base URL <input id="base" size="40" placeholder="https://api.openai.com/v1"></label>
+<label>Model <input id="model" size="40" placeholder="gpt-4o-mini"></label>
+<label>API key <input id="key" type="password" size="40"></label>
+<p>Without a key, a built-in responder answers. Your key stays in this browser.</p>
+</details>
+<script type="module">
+import { loadNetwork, runLocal, runBYOK } from "./runtime/runtime.js";
+const log = document.getElementById("log");
+const add = (who, text) => { const d = document.createElement("div");
+  d.className = "msg"; d.innerHTML = `<span class="who"></span> `;
+  d.querySelector(".who").textContent = who + ":"; d.append(text); log.append(d); };
+const { def } = await loadNetwork(".");
+add("sourcing_guide", "Network loaded: " + def.tools.map(t => t.name).join(", ") +
+  ". What product are you sourcing?");
+async function ask() {
+  const q = document.getElementById("q"), text = q.value.trim(); if (!text) return;
+  q.value = ""; add("you", text);
+  const cfg = { baseUrl: document.getElementById("base").value.trim(),
+    model: document.getElementById("model").value.trim(),
+    key: document.getElementById("key").value.trim() };
+  try {
+    const r = cfg.key && cfg.baseUrl && cfg.model
+      ? await runBYOK(def, text, cfg) : runLocal(def, text);
+    add(r.agent, r.reply);
+  } catch (e) { add("runtime", "Error: " + e.message); }
+}
+document.getElementById("send").onclick = ask;
+document.getElementById("q").onkeydown = (e) => { if (e.key === "Enter") ask(); };
+</script>
+</body></html>
